@@ -1,11 +1,24 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Dashboard chatbot Groq API dengan Prompt Engineering">
-    <title>GroqChat - AI Assistant Dashboard</title>
+    <meta name="description" content="Portal Asisten Akademik Berbasis RAG - Universitas Nusantara PGRI Kediri">
+    <title>SIAKAD AI · Asisten Akademik UN PGRI Kediri</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Terapkan tema tersimpan sebelum halaman tampil (hindari kedip) -->
+    <script>
+        try {
+            if (localStorage.getItem("akademik-theme") === "dark") {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        } catch (e) {}
+    </script>
 
     <!-- CSS frontend -->
     <link rel="stylesheet" href="style.css">
@@ -17,49 +30,62 @@
 <body>
     <div class="app-container">
 
-        <!-- SIDEBAR -->
+        <!-- SIDEBAR AKADEMIK -->
         <aside class="sidebar">
             <div class="brand">
-                <div class="brand-icon">G</div>
-                <div>
-                    <h2>GroqChat</h2>
-                    <small>AI Assistant</small>
+                <div class="brand-icon" aria-hidden="true">🎓</div>
+                <div class="brand-text">
+                    <span class="brand-tag">PORTAL SIAKAD</span>
+                    <h2>UN PGRI Kediri</h2>
+                    <small>Asisten Akademik RAG</small>
                 </div>
             </div>
 
             <button type="button" class="new-chat-btn" id="newChatBtn">
-                + Chat Baru
+                <span>＋</span> Konsultasi Baru
             </button>
 
             <nav class="sidebar-nav" aria-label="Navigasi utama">
                 <a href="#chat-section" class="nav-item active">
                     <span aria-hidden="true">💬</span>
-                    Chatbot
+                    <span>Konsultasi Akademik</span>
                 </a>
 
-                <a href="#dashboard-section" class="nav-item">
-                    <span aria-hidden="true">📊</span>
-                    Dashboard
-                </a>
+                <button
+                    type="button"
+                    class="nav-item nav-button"
+                    id="ragLabToggle"
+                    aria-expanded="false"
+                    aria-controls="ragLabPanel"
+                >
+                    <span aria-hidden="true">🔬</span>
+                    <span id="ragLabToggleLabel" class="nav-label">Analisis RAG</span>
+                </button>
 
-                <a href="#limit-section" class="nav-item">
-                    <span aria-hidden="true">⚡</span>
-                    Limit Penggunaan
-                </a>
+                <button
+                    type="button"
+                    class="nav-item nav-button"
+                    id="techToggle"
+                    aria-expanded="false"
+                    aria-controls="techPanel"
+                >
+                    <span aria-hidden="true">⚙️</span>
+                    <span id="techToggleLabel" class="nav-label">Info Teknis</span>
+                </button>
             </nav>
 
             <section class="chat-history-section" aria-labelledby="chatHistoryHeading">
                 <div class="chat-history-heading">
-                    <h3 id="chatHistoryHeading">Riwayat Chat</h3>
+                    <h3 id="chatHistoryHeading">Riwayat Konsultasi</h3>
                 </div>
                 <p id="chatHistoryEmpty" class="chat-history-empty">
-                    Belum ada riwayat chat.
+                    Belum ada riwayat konsultasi.
                 </p>
                 <p id="chatHistoryStatus" class="chat-history-status" role="status" hidden></p>
                 <div
                     id="chatHistoryList"
                     class="chat-history-list"
-                    aria-label="Daftar riwayat chat"
+                    aria-label="Daftar riwayat konsultasi"
                 ></div>
             </section>
 
@@ -68,144 +94,118 @@
                     <span class="status-dot" aria-hidden="true"></span>
                     <span id="connectionStatus">Memeriksa backend</span>
                 </div>
-                <small>Proyek Prompt Engineering</small>
+                <small>Sistem RAG Akademik · Kelompok 5</small>
             </div>
         </aside>
 
         <!-- KONTEN UTAMA -->
         <main class="main-content">
 
-            <!-- HEADER -->
+            <!-- HEADER PORTAL AKADEMIK -->
             <header class="topbar">
-                <div>
-                    <h1>Chatbot Dashboard</h1>
-                    <p>Berinteraksi dengan AI dan pantau penggunaan token.</p>
+                <div class="topbar-title">
+                    <div class="academic-breadcrumbs">
+                        <span class="crumb-pill gold">TA 2026/2027 Ganjil</span>
+                        <span class="crumb-pill">Retrieval-Augmented Generation (RAG)</span>
+                    </div>
+                    <h1>Layanan Informasi &amp; Peraturan Akademik</h1>
+                    <p>Pusat tanya-jawab otomatis berbasis Buku Panduan Akademik Universitas Nusantara PGRI Kediri.</p>
                 </div>
 
-                <div class="model-badge">
-                    <span class="status-dot" aria-hidden="true"></span>
-                    <span id="modelName">Groq API</span>
+                <div class="topbar-meta">
+                    <button
+                        type="button"
+                        class="theme-toggle"
+                        id="themeToggle"
+                        aria-pressed="false"
+                        title="Ganti mode terang / gelap"
+                    >
+                        <span class="theme-icon" id="themeIcon" aria-hidden="true">🌙</span>
+                        <div>
+                            <strong id="themeLabel">Mode Gelap</strong>
+                            <small>Klik untuk mengganti tema</small>
+                        </div>
+                    </button>
+
+                    <div class="model-badge" title="Model bahasa yang dipakai">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        <span id="modelName">Memuat model...</span>
+                    </div>
                 </div>
             </header>
 
-            <!-- DASHBOARD TOKEN -->
-            <section id="dashboard-section" class="dashboard-section">
-                <h2>Ringkasan Penggunaan</h2>
-
-                <div class="stats-grid">
-
-                    <article class="stat-card">
-                        <div class="stat-heading">
-                            <span>Total Token</span>
-                            <span aria-hidden="true">📈</span>
-                        </div>
-                        <h3 id="totalTokens">0</h3>
-                        <p>Input + output token</p>
-                    </article>
-
-                    <article class="stat-card">
-                        <div class="stat-heading">
-                            <span>Input Token</span>
-                            <span aria-hidden="true">📥</span>
-                        </div>
-                        <h3 id="inputTokens">0</h3>
-                        <p>Token dari permintaan</p>
-                    </article>
-
-                    <article class="stat-card">
-                        <div class="stat-heading">
-                            <span>Output Token</span>
-                            <span aria-hidden="true">📤</span>
-                        </div>
-                        <h3 id="outputTokens">0</h3>
-                        <p>Token dari jawaban AI</p>
-                    </article>
-
-                    <article class="stat-card">
-                        <div class="stat-heading">
-                            <span>Total Permintaan</span>
-                            <span aria-hidden="true">🔄</span>
-                        </div>
-                        <h3 id="totalRequests">0</h3>
-                        <p>Jumlah permintaan chat</p>
-                    </article>
-
-                </div>
-            </section>
-
-            <!-- LIMIT PENGGUNAAN -->
-            <section id="limit-section" class="limit-card">
-                <div class="section-heading">
-                    <div>
-                        <h2>Limit Penggunaan</h2>
-                        <p>Pantau penggunaan token chatbot.</p>
-                    </div>
-
-                    <span class="limit-badge" id="limitStatus">
-                        Belum tersedia
-                    </span>
-                </div>
-
-                <div class="limit-info">
-                    <span>Token terpakai</span>
-                    <strong id="tokenUsageText">0 / — token</strong>
-                </div>
-
-                <div
-                    class="progress-track"
-                    id="tokenProgressTrack"
-                    role="progressbar"
-                    aria-label="Persentase penggunaan token"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    aria-valuenow="0"
+            <!-- BASIS DOKUMEN INTERNAL (KLIK UNTUK PRATINJAU) -->
+            <section id="docs-section" class="docs-strip" aria-label="Dokumen panduan yang terhubung">
+                <button
+                    type="button"
+                    class="doc-pill"
+                    data-doc="01-registrasi-krs.md"
+                    data-title="DOK-01 · Panduan Registrasi &amp; KRS"
+                    data-sample="Kapan jadwal pengisian KRS online?"
                 >
-                    <div class="progress-fill" id="tokenProgress"></div>
-                </div>
-
-                <div class="limit-details">
-                    <span id="usagePercentage">Limit belum diketahui</span>
-                    <span id="remainingTokens">Menunggu data backend</span>
-                </div>
-
-                <p class="limit-note">
-                    Informasi limit akan ditampilkan berdasarkan data yang
-                    disediakan backend. Limit proyek dan rate limit akun
-                    Groq merupakan dua hal yang berbeda.
-                </p>
-            </section>
-
-            <!-- GRAFIK PENGGUNAAN TOKEN -->
-            <section class="chart-card">
-                <div class="section-heading">
-                    <div>
-                        <h2>Grafik Penggunaan Token</h2>
-                        <p>Perbandingan input token dan output token.</p>
+                    <span class="doc-code">DOK-01</span>
+                    <div class="doc-pill-body">
+                        <strong>Registrasi &amp; KRS</strong>
+                        <small>Jadwal UKT, SIAKAD, kuota SKS &amp; denda</small>
+                        <span class="doc-pill-action">Baca dokumen →</span>
                     </div>
+                </button>
 
-                    <span class="chart-label">Token</span>
-                </div>
+                <button
+                    type="button"
+                    class="doc-pill"
+                    data-doc="02-cuti-dan-pengunduran-diri.md"
+                    data-title="DOK-02 · Peraturan Cuti &amp; Undur Diri"
+                    data-sample="Setelah berapa semester saya boleh mengajukan cuti?"
+                >
+                    <span class="doc-code">DOK-02</span>
+                    <div class="doc-pill-body">
+                        <strong>Cuti &amp; Undur Diri</strong>
+                        <small>Syarat cuti, biaya 25% UKT &amp; masa studi</small>
+                        <span class="doc-pill-action">Baca dokumen →</span>
+                    </div>
+                </button>
 
-                <div class="chart-container">
-                    <canvas
-                        id="tokenChart"
-                        role="img"
-                        aria-label="Grafik perbandingan input dan output token"
-                    ></canvas>
-                </div>
+                <button
+                    type="button"
+                    class="doc-pill"
+                    data-doc="03-ujian-dan-penilaian.md"
+                    data-title="DOK-03 · Ketentuan Ujian &amp; Penilaian"
+                    data-sample="Berapa kehadiran minimal untuk ikut UAS?"
+                >
+                    <span class="doc-code">DOK-03</span>
+                    <div class="doc-pill-body">
+                        <strong>Ujian &amp; Penilaian</strong>
+                        <small>Bobot nilai, huruf mutu, syarat UAS &amp; lulus</small>
+                        <span class="doc-pill-action">Baca dokumen →</span>
+                    </div>
+                </button>
 
-                <p id="chartMessage" class="chart-message">
-                    Grafik akan diperbarui setelah data penggunaan token
-                    tersedia.
-                </p>
+                <button
+                    type="button"
+                    class="doc-pill"
+                    data-doc="04-skripsi-dan-beasiswa.md"
+                    data-title="DOK-04 · Panduan Skripsi &amp; Beasiswa"
+                    data-sample="Apa saja syarat mengambil skripsi?"
+                >
+                    <span class="doc-code">DOK-04</span>
+                    <div class="doc-pill-body">
+                        <strong>Skripsi &amp; Beasiswa</strong>
+                        <small>Syarat 120 SKS, TOEFL 450 &amp; beasiswa</small>
+                        <span class="doc-pill-action">Baca dokumen →</span>
+                    </div>
+                </button>
             </section>
 
             <!-- AREA CHATBOT -->
             <section id="chat-section" class="chat-card">
                 <div class="chat-header">
-                    <div>
-                        <h2>Chat dengan AI</h2>
-                        <p>Tanyakan sesuatu kepada asisten AI.</p>
+                    <div class="chat-header-info">
+                        <div class="chat-header-badge" aria-hidden="true">🏛️</div>
+                        <div>
+                            <h2>Meja Layanan Akademik Digital</h2>
+                            <p>Setiap jawaban diverifikasi terhadap dokumen panduan internal dan dilengkapi sitasi sumber.</p>
+                        </div>
                     </div>
 
                     <button
@@ -213,7 +213,7 @@
                         id="clearChatBtn"
                         class="secondary-btn"
                     >
-                        Hapus Chat
+                        Bersihkan Sesi
                     </button>
                 </div>
 
@@ -223,57 +223,354 @@
                     class="chat-messages"
                     role="log"
                     aria-live="polite"
-                    aria-label="Riwayat percakapan chatbot"
+                    aria-label="Riwayat percakapan asisten akademik"
                 >
                     <div class="message assistant-message">
                         <div class="message-avatar" aria-hidden="true">
-                            AI
+                            🎓
                         </div>
 
                         <div class="message-content">
-                            <strong>GroqChat</strong>
-                            <p>
-                                Halo! Saya asisten AI. Silakan tuliskan
-                                pertanyaanmu di kolom pesan untuk memulai
-                                percakapan.
-                            </p>
+                            <strong>Asisten Akademik UN PGRI Kediri</strong>
+                            <p>Selamat datang di Layanan Informasi Akademik. Silakan ajukan pertanyaan mengenai jadwal KRS, beban SKS, cuti akademik, ketentuan ujian, skripsi, maupun beasiswa prestasi, atau klik topik cepat di bawah ini.</p>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Contoh pertanyaan -->
+                <div class="suggestions-bar">
+                    <span class="suggestions-label">Topik Cepat:</span>
+                    <div class="suggestions" aria-label="Contoh pertanyaan">
+                        <button type="button" class="suggestion-chip" data-question="Kapan jadwal pengisian KRS online?">📅 Jadwal KRS Online</button>
+                        <button type="button" class="suggestion-chip" data-question="Berapa maksimal SKS jika IPS saya 2,75?">📊 Batas Beban SKS</button>
+                        <button type="button" class="suggestion-chip" data-question="Setelah berapa semester saya boleh mengajukan cuti?">📄 Syarat Cuti Akademik</button>
+                        <button type="button" class="suggestion-chip" data-question="Berapa kehadiran minimal untuk ikut UAS?">📝 Syarat Mengikuti UAS</button>
+                        <button type="button" class="suggestion-chip" data-question="Apa saja syarat mengambil skripsi?">🎓 Syarat Pengambilan Skripsi</button>
+                        <button type="button" class="suggestion-chip" data-question="Apa syarat dan besaran beasiswa prestasi?">🏆 Beasiswa Prestasi</button>
                     </div>
                 </div>
 
                 <!-- Form pengiriman pesan -->
                 <form id="chatForm" class="chat-form">
                     <label for="userInput" class="sr-only">
-                        Tulis pesan untuk AI
+                        Tulis pertanyaan akademik
                     </label>
 
                     <textarea
                         id="userInput"
                         name="message"
-                        placeholder="Ketik pesanmu di sini..."
+                        placeholder="Ketik pertanyaan akademik Anda (contoh: Berapa skor TOEFL minimal untuk sidang akhir?)..."
                         rows="2"
                         maxlength="10000"
                         required
                     ></textarea>
 
                     <button type="submit" id="sendBtn">
-                        Kirim ↑
+                        <span>Kirim Pertanyaan</span>
+                        <span aria-hidden="true">→</span>
                     </button>
                 </form>
 
                 <p class="chat-disclaimer">
-                    Jawaban AI dapat mengandung kesalahan. Periksa kembali
-                    informasi penting sebelum menggunakannya.
+                    🔒 Sistem hanya menjawab berdasarkan basis data dokumen panduan akademik internal (data contoh demo). Pertanyaan di luar panduan akan ditolak secara otomatis.
                 </p>
             </section>
 
+            <!-- PANEL ANALISIS RAG: ALUR & KONTEKS + EVALUASI KINERJA (disembunyikan secara default) -->
+            <div id="ragLabPanel" class="tech-panel" hidden>
+                <div class="tech-panel-header">
+                    <div>
+                        <span class="tech-badge">ANALISIS RAG</span>
+                        <h2>Alur &amp; Konteks RAG serta Evaluasi Kinerja</h2>
+                        <p>Lihat cara sistem menghubungkan LLM dengan basis data internal, potongan dokumen yang diambil untuk pertanyaan terakhir, dan hasil pengukuran kinerjanya.</p>
+                    </div>
+                </div>
+
+                <div class="rag-tabs" role="tablist" aria-label="Pilih tampilan analisis RAG">
+                    <button type="button" class="rag-tab active" data-tab="flow">🔍 Alur &amp; Konteks</button>
+                    <button type="button" class="rag-tab" data-tab="eval">📊 Evaluasi Kinerja</button>
+                </div>
+
+                <!-- TAB 1: ALUR & KONTEKS -->
+                <div id="ragView-flow" class="rag-view">
+                    <section class="limit-card">
+                        <div class="section-heading">
+                            <div>
+                                <h2>1. Pipeline Arsitektur RAG</h2>
+                                <p id="ragIndexInfo">Dua alur yang bekerja di balik layar pada <code>rag.js</code> dan <code>server.js</code>.</p>
+                            </div>
+                            <span class="chart-label">Arsitektur</span>
+                        </div>
+
+                        <div class="pipeline-grid">
+                            <div class="pipeline-box">
+                                <span class="pipeline-tag">OFFLINE · INDEXING</span>
+                                <div class="pipeline-steps">
+                                    <div class="pipeline-step"><strong>1. Dokumen</strong><small>File panduan akademik di <code>data/docs/</code></small></div>
+                                    <span class="pipeline-arrow">→</span>
+                                    <div class="pipeline-step"><strong>2. Chunking</strong><small>Dipecah per heading menjadi potongan kecil</small></div>
+                                    <span class="pipeline-arrow">→</span>
+                                    <div class="pipeline-step"><strong>3. Embedding lokal</strong><small id="ragEmbedInfo">Model embedding multibahasa</small></div>
+                                    <span class="pipeline-arrow">→</span>
+                                    <div class="pipeline-step"><strong>4. Vector index</strong><small>Disimpan di <code>data/index.json</code></small></div>
+                                </div>
+                            </div>
+
+                            <div class="pipeline-box">
+                                <span class="pipeline-tag online">ONLINE · QUERY &amp; GENERATION</span>
+                                <div class="pipeline-steps">
+                                    <div class="pipeline-step"><strong>1. Pertanyaan</strong><small>Diubah menjadi vektor kueri</small></div>
+                                    <span class="pipeline-arrow">→</span>
+                                    <div class="pipeline-step"><strong>2. Hybrid search</strong><small>Cosine vektor + BM25, digabung RRF (Top-4)</small></div>
+                                    <span class="pipeline-arrow">→</span>
+                                    <div class="pipeline-step"><strong>3. Prompt + guardrail</strong><small>Instruksi ketat + 4 potongan konteks</small></div>
+                                    <span class="pipeline-arrow">→</span>
+                                    <div class="pipeline-step"><strong>4. LLM Groq</strong><small>Jawaban + sitasi sumber</small></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="limit-card">
+                        <div class="section-heading">
+                            <div>
+                                <h2>2. Konteks yang Diambil (Top-4 Chunk)</h2>
+                                <p id="inspectorQueryText">Ajukan pertanyaan di chatbot untuk melihat potongan dokumen dan skor kemiripan yang diambil dari basis data internal.</p>
+                            </div>
+                            <span class="limit-badge" id="inspectorChunkBadge">Menunggu kueri</span>
+                        </div>
+
+                        <div id="inspectorChunksGrid" class="chunks-grid">
+                            <p class="empty-inspector-msg">Belum ada pertanyaan pada sesi ini. Klik salah satu Topik Cepat atau kirim pertanyaan di chatbot.</p>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- TAB 2: EVALUASI KINERJA -->
+                <div id="ragView-eval" class="rag-view" hidden>
+                    <section class="dashboard-section">
+                        <h2>Ringkasan Metrik Evaluasi</h2>
+                        <div id="evalMetrics" class="stats-grid">
+                            <p class="empty-inspector-msg">Memuat data evaluasi...</p>
+                        </div>
+                        <p id="evalMeta" class="eval-meta"></p>
+                    </section>
+
+                    <section class="limit-card">
+                        <div class="section-heading">
+                            <div>
+                                <h2>Detail Penilaian per Pertanyaan</h2>
+                                <p>Dari <code>data/eval-results.json</code>. Kolom "Sebelum" memakai <code>data/eval-results-baseline.json</code> (sebelum perbaikan prompt).</p>
+                            </div>
+                            <span class="chart-label" id="evalCountBadge">—</span>
+                        </div>
+
+                        <div class="eval-table-wrap">
+                            <table class="eval-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Pertanyaan uji</th>
+                                        <th>Jawaban sistem</th>
+                                        <th>Sebelum</th>
+                                        <th>Sesudah</th>
+                                        <th>Latensi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="evalTableBody">
+                                    <tr><td colspan="6">Memuat data evaluasi...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p class="limit-note">
+                            Penilaian correctness, faithfulness, dan refusal dilakukan LLM sebagai juri (model yang sama dengan generator), jadi angkanya perkiraan. Dataset kecil dan prompt disesuaikan setelah kegagalan terlihat, sehingga angka 100% belum tentu berlaku untuk pertanyaan baru. Jalankan ulang dengan <code>npm run eval</code> dan <code>npm run eval:answers</code>.
+                        </p>
+                    </section>
+                </div>
+            </div>
+
+            <!-- PANEL INFO TEKNIS (disembunyikan secara default) -->
+            <div id="techPanel" class="tech-panel" hidden>
+                <div class="tech-panel-header">
+                    <div>
+                        <span class="tech-badge">PANEL PENGEMBANG &amp; EVALUASI</span>
+                        <h2>Info Teknis &amp; Telemetri Token RAG</h2>
+                        <p>Memantau pemakaian token LLM Groq sejak server dijalankan. Input token bernilai lebih besar karena menyertakan potongan dokumen hasil pencarian hybrid (konteks RAG).</p>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD TOKEN -->
+                <section id="dashboard-section" class="dashboard-section">
+                    <h2>Ringkasan Telemetri Token</h2>
+
+                    <div class="stats-grid">
+
+                        <article class="stat-card">
+                            <div class="stat-heading">
+                                <span>Total Token</span>
+                                <span aria-hidden="true">📈</span>
+                            </div>
+                            <h3 id="totalTokens">0</h3>
+                            <p>Akumulasi input + output token</p>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-heading">
+                                <span>Input Token (Prompt + Konteks)</span>
+                                <span aria-hidden="true">📥</span>
+                            </div>
+                            <h3 id="inputTokens">0</h3>
+                            <p>Pertanyaan + instruksi + 4 chunk dokumen</p>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-heading">
+                                <span>Output Token (Jawaban)</span>
+                                <span aria-hidden="true">📤</span>
+                            </div>
+                            <h3 id="outputTokens">0</h3>
+                            <p>Token jawaban yang dihasilkan LLM</p>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-heading">
+                                <span>Total Kueri RAG</span>
+                                <span aria-hidden="true">🔄</span>
+                            </div>
+                            <h3 id="totalRequests">0</h3>
+                            <p>Jumlah pertanyaan yang telah diproses</p>
+                        </article>
+
+                    </div>
+                </section>
+
+                <!-- LIMIT PENGGUNAAN -->
+                <section id="limit-section" class="limit-card">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Kuota &amp; Batas Penggunaan</h2>
+                            <p>Pemantauan anggaran token terhadap batas konfigurasi proyek.</p>
+                        </div>
+
+                        <span class="limit-badge" id="limitStatus">
+                            Belum tersedia
+                        </span>
+                    </div>
+
+                    <div class="limit-info">
+                        <span>Token terpakai</span>
+                        <strong id="tokenUsageText">0 / — token</strong>
+                    </div>
+
+                    <div
+                        class="progress-track"
+                        id="tokenProgressTrack"
+                        role="progressbar"
+                        aria-label="Persentase penggunaan token"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                    >
+                        <div class="progress-fill" id="tokenProgress"></div>
+                    </div>
+
+                    <div class="limit-details">
+                        <span id="usagePercentage">Limit belum diketahui</span>
+                        <span id="remainingTokens">Menunggu data backend</span>
+                    </div>
+
+                    <p class="limit-note">
+                        Hitungan dimulai dari nol setiap server dijalankan ulang. Batas ini
+                        mengacu pada konfigurasi proyek (<code>TOKEN_LIMIT</code> di <code>.env</code>), bukan kuota akun Groq.
+                    </p>
+                </section>
+
+                <!-- GRAFIK PENGGUNAAN TOKEN -->
+                <section class="chart-card">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Distribusi Input vs Output Token</h2>
+                            <p>Visualisasi proporsi konteks RAG terhadap panjang jawaban model.</p>
+                        </div>
+
+                        <span class="chart-label">Telemetri</span>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas
+                            id="tokenChart"
+                            role="img"
+                            aria-label="Grafik perbandingan input dan output token"
+                        ></canvas>
+                    </div>
+
+                    <p id="chartMessage" class="chart-message">
+                        Grafik akan diperbarui setelah data penggunaan token
+                        tersedia.
+                    </p>
+                </section>
+            </div>
+
             <!-- FOOTER -->
             <footer class="footer">
-                <p>GroqChat · Chatbot Prompt Engineering</p>
-                <p>Frontend &amp; Dashboard</p>
+                <p><strong>Universitas Nusantara PGRI Kediri</strong> · Sistem Informasi Layanan Akademik Berbasis RAG</p>
+                <p>Embedding: <code>multilingual-e5-small</code> · LLM: Groq API · Data Contoh Demo</p>
             </footer>
 
         </main>
+    </div>
+
+    <!-- MODAL PRATINJAU DOKUMEN BASIS DATA INTERNAL -->
+    <div
+        id="docModal"
+        class="doc-modal-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="docModalTitle"
+        hidden
+    >
+        <div class="doc-modal">
+            <div class="doc-modal-header">
+                <div>
+                    <span class="doc-modal-tag">BASIS DATA INTERNAL RAG</span>
+                    <h2 id="docModalTitle">Pratinjau Dokumen Panduan</h2>
+                    <small id="docModalFilename">data/docs/01-registrasi-krs.md</small>
+                </div>
+
+                <button
+                    type="button"
+                    id="docModalClose"
+                    class="doc-modal-close"
+                    aria-label="Tutup pratinjau dokumen"
+                >
+                    ×
+                </button>
+            </div>
+
+            <div class="doc-modal-tabs" role="tablist" aria-label="Pilih dokumen panduan">
+                <button type="button" class="doc-tab active" data-doc="01-registrasi-krs.md" data-sample="Kapan jadwal pengisian KRS online?">DOK-01 · Registrasi &amp; KRS</button>
+                <button type="button" class="doc-tab" data-doc="02-cuti-dan-pengunduran-diri.md" data-sample="Setelah berapa semester saya boleh mengajukan cuti?">DOK-02 · Cuti &amp; Undur Diri</button>
+                <button type="button" class="doc-tab" data-doc="03-ujian-dan-penilaian.md" data-sample="Berapa kehadiran minimal untuk ikut UAS?">DOK-03 · Ujian &amp; Penilaian</button>
+                <button type="button" class="doc-tab" data-doc="04-skripsi-dan-beasiswa.md" data-sample="Apa saja syarat mengambil skripsi?">DOK-04 · Skripsi &amp; Beasiswa</button>
+            </div>
+
+            <div id="docModalBody" class="doc-modal-body">
+                Memuat isi dokumen...
+            </div>
+
+            <div class="doc-modal-footer">
+                <span class="doc-modal-hint">Dokumen ini diindeks menjadi chunk vektor di <code>data/index.json</code>.</span>
+                <div class="doc-modal-actions">
+                    <button type="button" id="docModalAskBtn" class="doc-ask-btn">
+                        💬 Tanyakan Topik Ini ke Chatbot
+                    </button>
+                    <button type="button" id="docModalDoneBtn" class="secondary-btn">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- JavaScript frontend -->
