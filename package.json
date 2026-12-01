@@ -4,9 +4,13 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "ingest": "node ingest.js",
+    "eval": "node evaluate.js",
+    "eval:answers": "node evaluate-answers.js"
   },
   "dependencies": {
+    "@huggingface/transformers": "^3.0.0",
     "cors": "^2.8.6",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",

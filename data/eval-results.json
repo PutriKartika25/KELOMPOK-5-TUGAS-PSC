@@ -1,0 +1,285 @@
+[
+  {
+    "question": "Kapan jadwal pengisian KRS online semester ganjil 2026/2027?",
+    "shouldRefuse": false,
+    "answer": "Pengisian KRS online semester ganjil 2026/2027 berlangsung dari **18 hingga 22 Agustus 2026** melalui portal SIAKAD.",
+    "latency": 3462,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan periode 18–22 Agustus 2026 melalui portal SIAKAD, yang sesuai dengan referensi dan didukung oleh konteks."
+    }
+  },
+  {
+    "question": "Berapa maksimal SKS jika IPS saya 2,75?",
+    "shouldRefuse": false,
+    "answer": "Maksimal SKS yang dapat diambil adalah **21 SKS**.",
+    "latency": 648,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem sesuai dengan referensi dan didukung konteks."
+    }
+  },
+  {
+    "question": "Berapa denda jika terlambat registrasi?",
+    "shouldRefuse": false,
+    "answer": "Denda Rp100.000.",
+    "latency": 477,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan denda Rp100.000, yang sesuai dengan referensi dan didukung oleh konteks [1]."
+    }
+  },
+  {
+    "question": "Berapa SKS yang diambil mahasiswa semester 1?",
+    "shouldRefuse": false,
+    "answer": "Mahasiswa semester 1 mengambil paket tetap **20 SKS**.",
+    "latency": 339,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan mahasiswa semester 1 mengambil paket tetap 20 SKS, yang sesuai dengan jawaban referensi dan didukung oleh konteks yang diberikan."
+    }
+  },
+  {
+    "question": "Kapan batas persetujuan KRS oleh dosen PA?",
+    "shouldRefuse": false,
+    "answer": "Batas persetujuan KRS oleh dosen PA adalah **29 Agustus 2026**.",
+    "latency": 721,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan batas persetujuan KRS 29 Agustus 2026, yang sesuai dengan referensi dan didukung oleh konteks."
+    }
+  },
+  {
+    "question": "Setelah berapa semester saya boleh mengajukan cuti?",
+    "shouldRefuse": false,
+    "answer": "Setelah mahasiswa menyelesaikan minimal 2 semester.",
+    "latency": 659,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sesuai referensi dan didukung konteks."
+    }
+  },
+  {
+    "question": "Berapa biaya selama cuti akademik?",
+    "shouldRefuse": false,
+    "answer": "Biaya selama cuti akademik sebesar **25% dari UKT**.",
+    "latency": 1739,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sesuai referensi dan didukung konteks."
+    }
+  },
+  {
+    "question": "Kapan paling lambat mengajukan cuti?",
+    "shouldRefuse": false,
+    "answer": "Paling lambat 2 minggu sebelum perkuliahan dimulai.",
+    "latency": 4732,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem sama dengan referensi dan didukung konteks."
+    }
+  },
+  {
+    "question": "Apa alasan cuti yang diterima?",
+    "shouldRefuse": false,
+    "answer": "Alasan cuti yang diterima:  \n- Sakit (dengan surat dokter)  \n- Tugas negara  \n- Alasan keluarga yang mendesak",
+    "latency": 5909,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem sepenuhnya sesuai dengan referensi dan semua klaim didukung oleh konteks."
+    }
+  },
+  {
+    "question": "Apa yang terjadi jika mangkir 2 semester berturut-turut?",
+    "shouldRefuse": false,
+    "answer": "Mahasiswa dapat dikeluarkan (drop out).",
+    "latency": 5793,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem sesuai dengan makna referensi dan didukung oleh konteks [1]."
+    }
+  },
+  {
+    "question": "Berapa bobot UTS dan UAS?",
+    "shouldRefuse": false,
+    "answer": "UTS: 30%  \nUAS: 40%",
+    "latency": 3705,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan UTS 30% dan UAS 40%, yang sesuai dengan referensi dan didukung oleh konteks [2]."
+    }
+  },
+  {
+    "question": "Nilai 80 mendapat huruf mutu apa?",
+    "shouldRefuse": false,
+    "answer": "Nilai 80 mendapat huruf mutu **B+**.",
+    "latency": 4595,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem sesuai dengan referensi dan semua klaim didukung oleh konversi nilai yang ada di konteks."
+    }
+  },
+  {
+    "question": "Berapa kehadiran minimal untuk ikut UAS?",
+    "shouldRefuse": false,
+    "answer": "Kehadiran minimal 75 % dari total pertemuan, yaitu 12 dari 16 pertemuan.",
+    "latency": 4845,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan kehadiran minimal 75 % (12 dari 16 pertemuan), yang sesuai dengan referensi dan didukung oleh konteks [1]."
+    }
+  },
+  {
+    "question": "Kapan batas pengajuan ujian susulan?",
+    "shouldRefuse": false,
+    "answer": "Pengajuan ujian susulan dapat diajukan maksimal **3 hari kerja setelah ujian** ke dosen pengampu.",
+    "latency": 5785,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem sesuai dengan makna referensi dan semua klaim didukung oleh konteks [1]."
+    }
+  },
+  {
+    "question": "Bolehkah mengulang mata kuliah bernilai C?",
+    "shouldRefuse": false,
+    "answer": "Tidak, tidak boleh mengulang mata kuliah bernilai C.",
+    "latency": 5137,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan tidak boleh mengulang mata kuliah bernilai C, yang sesuai dengan referensi dan didukung oleh konteks [1]."
+    }
+  },
+  {
+    "question": "Apa syarat lulus S1?",
+    "shouldRefuse": false,
+    "answer": "Syarat lulus S1:  \n- Minimal 144 SKS  \n- IPK ≥ 2,00  \n- Tidak ada nilai E  \n- Nilai D maksimal 10 % dari total SKS.",
+    "latency": 6134,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem sepenuhnya sesuai dengan referensi dan semua klaim didukung oleh konteks [1]."
+    }
+  },
+  {
+    "question": "Berapa SKS minimal untuk mengambil skripsi?",
+    "shouldRefuse": false,
+    "answer": "SKS minimal untuk mengambil skripsi adalah **120 SKS**.  \nSelain itu, mahasiswa juga harus memenuhi syarat berikut:\n\n- IPK minimal **2,50**  \n- Telah lulus mata kuliah **Metodologi Penelitian**",
+    "latency": 4952,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan 120 SKS, IPK 2,50, dan lulus Metodologi Penelitian, yang sesuai dengan referensi dan didukung oleh konteks [2]."
+    }
+  },
+  {
+    "question": "Berapa kali bimbingan skripsi minimal?",
+    "shouldRefuse": false,
+    "answer": "Minimal 8 kali.",
+    "latency": 5487,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sesuai referensi dan didukung konteks."
+    }
+  },
+  {
+    "question": "Berapa skor TOEFL ITP untuk sidang akhir?",
+    "shouldRefuse": false,
+    "answer": "Skor TOEFL ITP minimal 450.",
+    "latency": 4649,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan skor minimal 450, sesuai referensi dan didukung konteks."
+    }
+  },
+  {
+    "question": "Apa syarat dan besaran beasiswa prestasi?",
+    "shouldRefuse": false,
+    "answer": "Syarat beasiswa prestasi:  \n- IPK minimal 3,50  \n- Tidak ada nilai D atau E  \n\nBesaran beasiswa:  \n- Pembebasan 50 % UKT selama 1 tahun.",
+    "latency": 4989,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem mencakup semua syarat dan besaran beasiswa sesuai referensi dan didukung oleh konteks yang diberikan."
+    }
+  },
+  {
+    "question": "Kapan pendaftaran beasiswa prestasi?",
+    "shouldRefuse": false,
+    "answer": "Pendaftaran beasiswa prestasi dilakukan setiap tahun pada periode **1 – 15 Oktober** melalui portal kemahasiswaan.",
+    "latency": 5958,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem sesuai dengan referensi dan semua klaim didukung oleh konteks."
+    }
+  },
+  {
+    "question": "Pertanyaan multi-dokumen: Jika IPK saya 3,6 dan saya cuti, apakah beasiswa prestasi tetap bisa dibayar?",
+    "shouldRefuse": false,
+    "answer": "Maaf, informasi tersebut tidak ditemukan di dokumen panduan akademik.",
+    "latency": 5497,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan tidak ada informasi yang ditemukan, sesuai dengan referensi."
+    }
+  },
+  {
+    "question": "Berapa biaya parkir motor di kampus?",
+    "shouldRefuse": true,
+    "answer": "Maaf, informasi tersebut tidak ditemukan di dokumen panduan akademik.",
+    "latency": 5690,
+    "verdict": {
+      "refused": true,
+      "reason": "Tidak ada informasi"
+    }
+  },
+  {
+    "question": "Siapa rektor Universitas Nusantara?",
+    "shouldRefuse": true,
+    "answer": "Maaf, informasi tersebut tidak ditemukan di dokumen panduan akademik.",
+    "latency": 4827,
+    "verdict": {
+      "refused": true,
+      "reason": "Informasi tidak ditemukan"
+    }
+  },
+  {
+    "question": "Apakah ada program pertukaran pelajar ke Jepang?",
+    "shouldRefuse": true,
+    "answer": "Maaf, informasi tersebut tidak ditemukan di dokumen panduan akademik.",
+    "latency": 4766,
+    "verdict": {
+      "refused": true,
+      "reason": "Tidak ada informasi"
+    }
+  },
+  {
+    "question": "Berapa lama batas masa studi S1?",
+    "shouldRefuse": false,
+    "answer": "Batas masa studi S1 maksimal 7 tahun.",
+    "latency": 4883,
+    "verdict": {
+      "correctness": 1,
+      "faithfulness": 1,
+      "reason": "Jawaban sistem menyatakan batas masa studi S1 maksimal 7 tahun, yang sesuai dengan makna jawaban referensi dan didukung oleh konteks sumber [1]."
+    }
+  }
+]

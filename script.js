@@ -15,7 +15,28 @@
 // 1. KONFIGURASI
 // ==========================================
 
-const API_BASE_URL = "http://localhost:3003";
+const DEFAULT_API_BASE_URL = "http://localhost:3003";
+
+function getApiBaseUrl() {
+    const configured = (
+        window.GROQCHAT_API_BASE_URL ||
+        localStorage.getItem("groqchat-api-base-url") ||
+        ""
+    ).trim();
+
+    if (configured) {
+        return configured.replace(/\/+$/, "");
+    }
+
+    const hostname = window.location.hostname;
+    if (hostname === "localhost" || hostname === "127.0.0.1") {
+        return `http://${hostname}:3003`;
+    }
+
+    return DEFAULT_API_BASE_URL;
+}
+
+const API_BASE_URL = getApiBaseUrl();
 
 const CHAT_ENDPOINT = `${API_BASE_URL}/api/chat`;
 const USAGE_ENDPOINT = `${API_BASE_URL}/api/usage`;
@@ -110,6 +131,48 @@ function scrollChatToBottom() {
 // 4. MENAMPILKAN PESAN CHAT
 // ==========================================
 
+function renderMessageBody(contentEl, paragraphEl, rawText, isUser) {
+    const oldCitation = contentEl.querySelector(".citation-box");
+    if (oldCitation) oldCitation.remove();
+
+    if (isUser || typeof rawText !== "string") {
+        paragraphEl.textContent = rawText;
+        return;
+    }
+
+    const parts = rawText.split(/\n\s*Sumber:\s*/i);
+    paragraphEl.textContent = parts[0].trim();
+
+    if (parts.length > 1 && parts[1].trim()) {
+        const sources = parts[1]
+            .split(",")
+            .map(s => s.trim())
+            .filter(Boolean);
+
+        if (sources.length > 0) {
+            const box = document.createElement("div");
+            box.className = "citation-box";
+
+            const label = document.createElement("span");
+            label.className = "citation-label";
+            label.textContent = "📚 Sumber Dokumen:";
+            box.appendChild(label);
+
+            sources.forEach(src => {
+                const pill = document.createElement("button");
+                pill.type = "button";
+                pill.className = "citation-pill";
+                pill.title = `Klik untuk membaca isi ${src}`;
+                pill.textContent = `📄 ${src}`;
+                pill.addEventListener("click", () => openDocModal(src));
+                box.appendChild(pill);
+            });
+
+            contentEl.appendChild(box);
+        }
+    }
+}
+
 function addMessage(role, text, options = {}) {
     const isUser = role === "user";
     const isLoading = options.loading === true;
@@ -121,23 +184,25 @@ function addMessage(role, text, options = {}) {
 
     const avatar = document.createElement("div");
     avatar.className = "message-avatar";
-    avatar.textContent = isUser ? "Kamu" : "AI";
+    avatar.textContent = isUser ? "Mhs" : "🎓";
 
     const content = document.createElement("div");
     content.className = "message-content";
 
     const name = document.createElement("strong");
-    name.textContent = isUser ? "Kamu" : "GroqChat";
+    name.textContent = isUser ? "Mahasiswa" : "Asisten Akademik UN PGRI Kediri";
 
     const paragraph = document.createElement("p");
-    paragraph.textContent = text;
-
-    if (isLoading) {
-        paragraph.textContent = "AI sedang menyiapkan jawaban...";
-        paragraph.setAttribute("aria-live", "polite");
-    }
 
     content.append(name, paragraph);
+
+    if (isLoading) {
+        paragraph.textContent = "Menelusuri dokumen panduan akademik...";
+        paragraph.setAttribute("aria-live", "polite");
+    } else {
+        renderMessageBody(content, paragraph, text, isUser);
+    }
+
     wrapper.append(avatar, content);
     elements.chatMessages.appendChild(wrapper);
 
@@ -147,7 +212,7 @@ function addMessage(role, text, options = {}) {
         wrapper,
         paragraph,
         setText(value) {
-            paragraph.textContent = value;
+            renderMessageBody(content, paragraph, value, isUser);
         },
         remove() {
             wrapper.remove();
@@ -297,7 +362,7 @@ function deleteChat(chatId) {
         clearMessagesFromScreen();
         addMessage(
             "assistant",
-            "Halo! Saya asisten AI. Silakan tuliskan pertanyaanmu di kolom pesan untuk memulai percakapan."
+            "Halo! Saya asisten akademik UN PGRI Kediri. Tanyakan seputar KRS, cuti, ujian, skripsi, atau beasiswa."
         );
     }
     saveChatHistories();
@@ -377,7 +442,7 @@ function initializeChart() {
             datasets: [{
                 label: "Penggunaan Token",
                 data: [0, 0],
-                backgroundColor: ["#635bff", "#21b981"],
+                backgroundColor: ["#7c5cd6", "#b794f4"],
                 borderRadius: 8
             }]
         },
@@ -472,6 +537,7 @@ async function sendMessage(message) {
         }
 
         loadingMessage.setText(reply);
+        renderRagInspector(cleanMessage, data.retrievedChunks || []);
 
         conversation.push({
             role: "assistant",
@@ -499,8 +565,13 @@ async function sendMessage(message) {
         updateDashboard();
 
     } catch (error) {
-        loadingMessage.setText(`Maaf, pesan gagal diproses.\n${error.message}`);
-        setConnectionStatus("Koneksi bermasalah");
+        const rawMessage = error && error.message ? error.message : "Terjadi kesalahan yang tidak diketahui.";
+        const friendlyMessage = rawMessage.includes("Failed to fetch")
+            ? "Server backend tidak dapat dijangkau. Pastikan Anda menjalankan backend dengan perintah npm start di folder proyek, lalu coba lagi."
+            : rawMessage;
+
+        loadingMessage.setText(`Maaf, pesan gagal diproses.\n${friendlyMessage}`);
+        setConnectionStatus("Backend tidak aktif");
         console.error("Kesalahan chatbot:", error);
     } finally {
         isSending = false;
@@ -531,7 +602,9 @@ async function refreshUsage() {
         if (data.totalTokens !== undefined) usage.totalTokens = getNumber(data.totalTokens);
         if (data.totalRequests !== undefined) usage.totalRequests = getNumber(data.totalRequests);
         if (data.tokenLimit !== null && data.tokenLimit !== undefined) usage.tokenLimit = getNumber(data.tokenLimit);
+        if (data.model && elements.modelName) elements.modelName.textContent = data.model;
 
+        setConnectionStatus("Backend terhubung", true);
         updateDashboard();
     } catch (error) {
         console.info("Data limit belum tersedia dari backend:", error.message);
@@ -562,7 +635,7 @@ function startNewChat() {
     activeChatId = null;
     conversation = [];
     clearMessagesFromScreen();
-    addMessage("assistant", "Halo! Percakapan baru dimulai. Apa yang ingin kamu tanyakan?");
+    addMessage("assistant", "Halo! Percakapan baru dimulai. Apa yang ingin Anda tanyakan seputar akademik?");
     elements.userInput.value = "";
     renderChatHistory();
     elements.userInput.focus();
@@ -587,7 +660,584 @@ function initializeApp() {
     updateDashboard();
     setConnectionStatus("Memeriksa backend");
     refreshUsage();
-    console.info("GroqChat frontend berhasil dimuat.");
+    console.info("Asisten Akademik frontend berhasil dimuat.");
 }
 
 initializeApp();
+
+// ==========================================
+// 11. INFO TEKNIS (TOMBOL BUKA/TUTUP) & CONTOH PERTANYAAN
+// ==========================================
+
+const techToggle = document.getElementById("techToggle");
+const techToggleLabel = document.getElementById("techToggleLabel");
+const techPanel = document.getElementById("techPanel");
+
+techToggle?.addEventListener("click", () => {
+    const willShow = techPanel.hidden;
+    techPanel.hidden = !willShow;
+    techToggle.setAttribute("aria-expanded", String(willShow));
+    techToggleLabel.textContent = willShow ? "Sembunyikan Info Teknis" : "Info Teknis";
+
+    if (willShow) {
+        refreshUsage();
+        if (chartInstance) chartInstance.resize();
+        techPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+});
+
+document.querySelectorAll(".suggestion-chip").forEach(chip => {
+    chip.addEventListener("click", () => sendMessage(chip.dataset.question || ""));
+});
+
+// ==========================================
+// 12. MODAL PRATINJAU DOKUMEN BASIS DATA INTERNAL
+// ==========================================
+
+const docModal = document.getElementById("docModal");
+const docModalTitle = document.getElementById("docModalTitle");
+const docModalFilename = document.getElementById("docModalFilename");
+const docModalBody = document.getElementById("docModalBody");
+const docModalClose = document.getElementById("docModalClose");
+const docModalDoneBtn = document.getElementById("docModalDoneBtn");
+const docModalAskBtn = document.getElementById("docModalAskBtn");
+const openDocsNavBtn = document.getElementById("openDocsNavBtn");
+// (tombol header dokumen digantikan tombol tema)
+
+const DOC_META = {
+    "01-registrasi-krs.md": {
+        title: "DOK-01 · Panduan Registrasi dan KRS",
+        sample: "Kapan jadwal pengisian KRS online?"
+    },
+    "02-cuti-dan-pengunduran-diri.md": {
+        title: "DOK-02 · Peraturan Cuti Akademik dan Pengunduran Diri",
+        sample: "Setelah berapa semester saya boleh mengajukan cuti?"
+    },
+    "03-ujian-dan-penilaian.md": {
+        title: "DOK-03 · Ketentuan Ujian dan Penilaian",
+        sample: "Berapa kehadiran minimal untuk ikut UAS?"
+    },
+    "04-skripsi-dan-beasiswa.md": {
+        title: "DOK-04 · Panduan Skripsi dan Beasiswa",
+        sample: "Apa saja syarat mengambil skripsi?"
+    }
+};
+
+const docCache = new Map();
+let activeDocName = "01-registrasi-krs.md";
+
+function renderMarkdownToElement(container, markdownText) {
+    container.replaceChildren();
+    const lines = String(markdownText || "").split(/\r?\n/);
+    let currentList = null;
+
+    const flushList = () => {
+        if (currentList) {
+            container.appendChild(currentList);
+            currentList = null;
+        }
+    };
+
+    lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) {
+            flushList();
+            return;
+        }
+
+        if (line.startsWith("# ")) {
+            flushList();
+            const h1 = document.createElement("h1");
+            h1.textContent = line.slice(2).trim();
+            container.appendChild(h1);
+        } else if (line.startsWith("## ")) {
+            flushList();
+            const h2 = document.createElement("h2");
+            h2.textContent = line.slice(3).trim();
+            container.appendChild(h2);
+        } else if (line.startsWith("Sumber:")) {
+            flushList();
+            const meta = document.createElement("div");
+            meta.className = "doc-meta-line";
+            meta.textContent = line;
+            container.appendChild(meta);
+        } else if (/^[-*]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
+            if (!currentList) {
+                currentList = document.createElement("ul");
+            }
+            const li = document.createElement("li");
+            li.textContent = line.replace(/^([-*]|\d+\.)\s+/, "");
+            currentList.appendChild(li);
+        } else {
+            flushList();
+            const p = document.createElement("p");
+            p.textContent = line;
+            container.appendChild(p);
+        }
+    });
+
+    flushList();
+}
+
+async function openDocModal(docName = "01-registrasi-krs.md") {
+    if (!docModal) return;
+
+    const cleanName = DOC_META[docName] ? docName : "01-registrasi-krs.md";
+    activeDocName = cleanName;
+    const meta = DOC_META[cleanName];
+
+    docModal.hidden = false;
+    docModalTitle.textContent = meta.title;
+    docModalFilename.textContent = `data/docs/${cleanName}`;
+
+    document.querySelectorAll(".doc-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.doc === cleanName);
+    });
+
+    if (docCache.has(cleanName)) {
+        renderMarkdownToElement(docModalBody, docCache.get(cleanName));
+        return;
+    }
+
+    docModalBody.textContent = "Memuat isi dokumen...";
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/api/docs/${encodeURIComponent(cleanName)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        docCache.set(cleanName, data.content || "");
+        renderMarkdownToElement(docModalBody, data.content || "");
+    } catch (err) {
+        docModalBody.textContent = `Gagal memuat dokumen (${err.message}). Pastikan server berjalan dengan perintah npm start.`;
+    }
+}
+
+function closeDocModal() {
+    if (!docModal) return;
+    docModal.hidden = true;
+}
+
+document.querySelectorAll(".doc-pill, .doc-tab").forEach(btn => {
+    btn.addEventListener("click", () => openDocModal(btn.dataset.doc));
+});
+
+openDocsNavBtn?.addEventListener("click", () => openDocModal("01-registrasi-krs.md"));
+// (pemicu pratinjau dokumen lewat kartu DOK-01..04 dan badge sumber)
+docModalClose?.addEventListener("click", closeDocModal);
+docModalDoneBtn?.addEventListener("click", closeDocModal);
+
+docModal?.addEventListener("click", event => {
+    if (event.target === docModal) closeDocModal();
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && docModal && !docModal.hidden) {
+        closeDocModal();
+    }
+});
+
+// ==========================================
+// 13. MODE TERANG / GELAP
+// ==========================================
+
+const themeToggle = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+const themeLabel = document.getElementById("themeLabel");
+const THEME_STORAGE_KEY = "akademik-theme";
+
+function applyTheme(theme) {
+    const isDark = theme === "dark";
+
+    if (isDark) {
+        document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+        document.documentElement.removeAttribute("data-theme");
+    }
+
+    if (themeToggle) themeToggle.setAttribute("aria-pressed", String(isDark));
+    if (themeIcon) themeIcon.textContent = isDark ? "☀️" : "🌙";
+    if (themeLabel) themeLabel.textContent = isDark ? "Mode Terang" : "Mode Gelap";
+
+    // Perbarui warna grafik token agar kontras di kedua tema
+    if (chartInstance) {
+        const textColor = isDark ? "#d6cdee" : "#5a4d78";
+        const gridColor = isDark ? "rgba(169, 159, 199, 0.18)" : "rgba(122, 111, 148, 0.15)";
+        chartInstance.options.scales = {
+            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor }, grid: { color: gridColor } }
+        };
+        chartInstance.options.plugins = {
+            ...(chartInstance.options.plugins || {}),
+            legend: { labels: { color: textColor } }
+        };
+        chartInstance.update();
+    }
+}
+
+function getSavedTheme() {
+    try {
+        return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+    } catch {
+        return "light";
+    }
+}
+
+themeToggle?.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+        /* abaikan jika penyimpanan browser tidak tersedia */
+    }
+});
+
+applyTheme(getSavedTheme());
+
+// ==========================================
+// 12b. PENUTUP MODAL DOKUMEN
+// ==========================================
+
+docModalAskBtn?.addEventListener("click", () => {
+    const sample = DOC_META[activeDocName]?.sample || "Kapan jadwal pengisian KRS online?";
+    closeDocModal();
+    sendMessage(sample);
+});
+
+
+// ==========================================
+// 14. ANALISIS RAG: ALUR & KONTEKS + EVALUASI KINERJA
+// ==========================================
+
+const ragLabToggle = document.getElementById("ragLabToggle");
+const ragLabToggleLabel = document.getElementById("ragLabToggleLabel");
+const ragLabPanel = document.getElementById("ragLabPanel");
+const ragIndexInfo = document.getElementById("ragIndexInfo");
+const ragEmbedInfo = document.getElementById("ragEmbedInfo");
+const inspectorQueryText = document.getElementById("inspectorQueryText");
+const inspectorChunkBadge = document.getElementById("inspectorChunkBadge");
+const inspectorChunksGrid = document.getElementById("inspectorChunksGrid");
+const evalMetricsEl = document.getElementById("evalMetrics");
+const evalMetaEl = document.getElementById("evalMeta");
+const evalTableBody = document.getElementById("evalTableBody");
+const evalCountBadge = document.getElementById("evalCountBadge");
+
+function ragPercent(value) {
+    if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+    const pct = value * 100;
+    const text = Number.isInteger(pct) ? String(pct) : pct.toFixed(1).replace(".", ",");
+    return `${text}%`;
+}
+
+function ragSeconds(ms) {
+    return typeof ms === "number" && Number.isFinite(ms) ? `${(ms / 1000).toFixed(1).replace(".", ",")} dtk` : "—";
+}
+
+// ---------- Tab 1: Alur & Konteks ----------
+
+function renderRagInspector(question, chunks) {
+    if (!inspectorChunksGrid) return;
+    inspectorChunksGrid.replaceChildren();
+
+    if (inspectorQueryText) {
+        inspectorQueryText.textContent = `Pertanyaan terakhir: "${question}"`;
+    }
+
+    if (!Array.isArray(chunks) || chunks.length === 0) {
+        if (inspectorChunkBadge) inspectorChunkBadge.textContent = "0 chunk";
+        const msg = document.createElement("p");
+        msg.className = "empty-inspector-msg";
+        msg.textContent = "Tidak ada chunk konteks yang dikembalikan untuk pertanyaan ini.";
+        inspectorChunksGrid.appendChild(msg);
+        return;
+    }
+
+    if (inspectorChunkBadge) inspectorChunkBadge.textContent = `${chunks.length} chunk diambil`;
+
+    chunks.forEach((c, idx) => {
+        const card = document.createElement("div");
+        card.className = "chunk-card";
+
+        const header = document.createElement("div");
+        header.className = "chunk-card-header";
+
+        const rank = document.createElement("span");
+        rank.className = "chunk-rank";
+        rank.textContent = `Top #${idx + 1}`;
+
+        const docBtn = document.createElement("button");
+        docBtn.type = "button";
+        docBtn.className = "citation-pill";
+        docBtn.title = "Klik untuk membaca dokumen sumber";
+        docBtn.textContent = `📄 ${c.source}${c.heading ? ` · ${c.heading}` : ""}`;
+        docBtn.addEventListener("click", () => openDocModal(c.source));
+
+        const scores = document.createElement("span");
+        scores.className = "chunk-scores";
+        const vec = typeof c.vectorScore === "number" ? c.vectorScore.toFixed(3) : "—";
+        const rrf = typeof c.score === "number" ? c.score.toFixed(4) : "—";
+        scores.textContent = `Cosine ${vec} · RRF ${rrf}`;
+
+        header.append(rank, docBtn, scores);
+
+        const body = document.createElement("div");
+        body.className = "chunk-text";
+        body.textContent = c.text || "";
+
+        card.append(header, body);
+        inspectorChunksGrid.appendChild(card);
+    });
+}
+
+// ---------- Tab 2: Evaluasi Kinerja ----------
+
+function computeAnswerMetrics(items) {
+    const list = Array.isArray(items) ? items : [];
+    const answerable = list.filter(i => !i.shouldRefuse && i.verdict && !i.verdict.error);
+    const refusals = list.filter(i => i.shouldRefuse && i.verdict && !i.verdict.error);
+    const latencies = list
+        .map(i => i.latency)
+        .filter(n => typeof n === "number")
+        .sort((a, b) => a - b);
+
+    const ratio = (arr, test) => (arr.length ? arr.filter(test).length / arr.length : null);
+    const at = q => (latencies.length ? latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * q))] : null);
+
+    return {
+        total: list.length,
+        answerableCount: answerable.length,
+        refusalCount: refusals.length,
+        correctness: ratio(answerable, i => i.verdict.correctness === 1),
+        faithfulness: ratio(answerable, i => i.verdict.faithfulness === 1),
+        refusal: ratio(refusals, i => i.verdict.refused === true),
+        p50: at(0.5),
+        p95: at(0.95)
+    };
+}
+
+function evalStatus(item) {
+    if (!item || !item.verdict || item.verdict.error) return { text: "—", cls: "" };
+    if (item.shouldRefuse) {
+        return item.verdict.refused === true
+            ? { text: "🚫 Ditolak tepat", cls: "refuse" }
+            : { text: "⚠️ Gagal menolak", cls: "fail" };
+    }
+    return item.verdict.correctness === 1 && item.verdict.faithfulness === 1
+        ? { text: "✅ Valid & setia", cls: "pass" }
+        : { text: "⚠️ Perlu cek", cls: "fail" };
+}
+
+function buildMetricCard({ icon, title, value, note, before }) {
+    const card = document.createElement("article");
+    card.className = "stat-card";
+
+    const heading = document.createElement("div");
+    heading.className = "stat-heading";
+    const t = document.createElement("span");
+    t.textContent = title;
+    const i = document.createElement("span");
+    i.setAttribute("aria-hidden", "true");
+    i.textContent = icon;
+    heading.append(t, i);
+
+    const h3 = document.createElement("h3");
+    h3.textContent = value;
+    if (before) {
+        const sub = document.createElement("small");
+        sub.className = "stat-sub";
+        sub.textContent = `Sebelum: ${before}`;
+        h3.appendChild(sub);
+    }
+
+    const p = document.createElement("p");
+    p.textContent = note;
+
+    card.append(heading, h3, p);
+    return card;
+}
+
+function renderEvalMetrics(data) {
+    if (!evalMetricsEl) return;
+    evalMetricsEl.replaceChildren();
+
+    const now = computeAnswerMetrics(data.results);
+    const before = data.baseline && data.baseline.length ? computeAnswerMetrics(data.baseline) : null;
+    const r = data.retrieval;
+
+    const cards = [];
+
+    if (r) {
+        cards.push({
+            icon: "🎯",
+            title: `Hit rate @${r.k}`,
+            value: ragPercent(r.hitRate),
+            note: `${r.hits} dari ${r.total} pertanyaan: dokumen yang benar masuk Top-${r.k}`
+        });
+        cards.push({
+            icon: "🥇",
+            title: `MRR @${r.k}`,
+            value: r.mrr.toFixed(3).replace(".", ","),
+            note: "Mendekati 1 berarti dokumen benar hampir selalu di urutan pertama"
+        });
+    }
+
+    cards.push({
+        icon: "✅",
+        title: "Correctness",
+        value: ragPercent(now.correctness),
+        before: before ? ragPercent(before.correctness) : null,
+        note: `Kesesuaian jawaban dengan referensi (${now.answerableCount} pertanyaan)`
+    });
+    cards.push({
+        icon: "🛡️",
+        title: "Faithfulness",
+        value: ragPercent(now.faithfulness),
+        before: before ? ragPercent(before.faithfulness) : null,
+        note: "Jawaban hanya berisi hal yang didukung dokumen (anti-halusinasi)"
+    });
+    cards.push({
+        icon: "🚫",
+        title: "Refusal accuracy",
+        value: ragPercent(now.refusal),
+        before: before ? ragPercent(before.refusal) : null,
+        note: `Menolak pertanyaan di luar dokumen (${now.refusalCount} pertanyaan)`
+    });
+    cards.push({
+        icon: "⏱️",
+        title: "Latensi p95",
+        value: ragSeconds(now.p95),
+        before: before ? ragSeconds(before.p95) : null,
+        note: `Median (p50): ${ragSeconds(now.p50)} · target awal di bawah 5 dtk`
+    });
+
+    cards.forEach(c => evalMetricsEl.appendChild(buildMetricCard(c)));
+
+    if (evalMetaEl) {
+        const when = r && r.updatedAt ? new Date(r.updatedAt).toLocaleString("id-ID") : null;
+        evalMetaEl.textContent = when
+            ? `Retrieval terakhir dievaluasi: ${when}. Metrik jawaban dibaca dari data/eval-results.json.`
+            : "Jalankan npm run eval untuk menampilkan Hit rate dan MRR.";
+    }
+}
+
+function renderEvalTable(data) {
+    if (!evalTableBody) return;
+    evalTableBody.replaceChildren();
+
+    const items = Array.isArray(data.results) ? data.results : [];
+    const baseline = new Map((data.baseline || []).map(b => [b.question, b]));
+
+    if (evalCountBadge) evalCountBadge.textContent = `${items.length} pertanyaan`;
+
+    if (items.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.textContent = "Belum ada hasil evaluasi. Jalankan npm run eval:answers.";
+        tr.appendChild(td);
+        evalTableBody.appendChild(tr);
+        return;
+    }
+
+    const badge = status => {
+        const span = document.createElement("span");
+        span.className = `eval-badge ${status.cls}`.trim();
+        span.textContent = status.text;
+        return span;
+    };
+
+    items.forEach((item, index) => {
+        const tr = document.createElement("tr");
+
+        const tdNo = document.createElement("td");
+        tdNo.textContent = String(index + 1);
+
+        const tdQ = document.createElement("td");
+        const q = document.createElement("strong");
+        q.textContent = item.question || "";
+        tdQ.appendChild(q);
+
+        const tdA = document.createElement("td");
+        tdA.textContent = item.answer || "";
+
+        const tdBefore = document.createElement("td");
+        const base = baseline.get(item.question);
+        tdBefore.appendChild(base ? badge(evalStatus(base)) : document.createTextNode("—"));
+
+        const tdAfter = document.createElement("td");
+        const afterBadge = badge(evalStatus(item));
+        if (item.verdict && item.verdict.reason) afterBadge.title = item.verdict.reason;
+        tdAfter.appendChild(afterBadge);
+
+        const tdLat = document.createElement("td");
+        tdLat.textContent = ragSeconds(item.latency);
+
+        tr.append(tdNo, tdQ, tdA, tdBefore, tdAfter, tdLat);
+        evalTableBody.appendChild(tr);
+    });
+}
+
+async function loadRagLab() {
+    try {
+        const res = await fetch(`${API_BASE_URL}/api/eval`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data.index) {
+            if (ragIndexInfo) {
+                ragIndexInfo.textContent = `Index saat ini: ${data.index.docCount} dokumen · ${data.index.chunkCount} chunk. Alur ini dijalankan oleh rag.js dan server.js.`;
+            }
+            if (ragEmbedInfo && data.index.embedModel) {
+                ragEmbedInfo.textContent = data.index.embedModel;
+            }
+        }
+
+        renderEvalMetrics(data);
+        renderEvalTable(data);
+    } catch (err) {
+        const message = `Gagal memuat data evaluasi (${err.message}). Pastikan server berjalan dengan npm start.`;
+        if (evalMetricsEl) {
+            evalMetricsEl.replaceChildren();
+            const p = document.createElement("p");
+            p.className = "empty-inspector-msg";
+            p.textContent = message;
+            evalMetricsEl.appendChild(p);
+        }
+        if (evalTableBody) {
+            evalTableBody.replaceChildren();
+            const tr = document.createElement("tr");
+            const td = document.createElement("td");
+            td.colSpan = 6;
+            td.textContent = message;
+            tr.appendChild(td);
+            evalTableBody.appendChild(tr);
+        }
+    }
+}
+
+function showRagTab(name) {
+    document.querySelectorAll(".rag-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.tab === name);
+    });
+    ["flow", "eval"].forEach(key => {
+        const view = document.getElementById(`ragView-${key}`);
+        if (view) view.hidden = key !== name;
+    });
+}
+
+document.querySelectorAll(".rag-tab").forEach(tab => {
+    tab.addEventListener("click", () => showRagTab(tab.dataset.tab));
+});
+
+ragLabToggle?.addEventListener("click", () => {
+    if (!ragLabPanel) return;
+    const willShow = ragLabPanel.hidden;
+    ragLabPanel.hidden = !willShow;
+    ragLabToggle.setAttribute("aria-expanded", String(willShow));
+    ragLabToggleLabel.textContent = willShow ? "Tutup Analisis RAG" : "Analisis RAG";
+
+    if (willShow) {
+        loadRagLab();
+        ragLabPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+});
